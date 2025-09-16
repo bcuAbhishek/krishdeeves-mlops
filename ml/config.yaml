@@ -1,0 +1,255 @@
+# Wine Quality MLOps Configuration
+
+# Project Information
+project:
+  name: 'wine-quality-mlops'
+  description: 'Wine Quality Prediction MLOps Pipeline'
+  version: '1.0.0'
+
+# Data Configuration
+data:
+  raw_file: 'data/raw/winequality-red.csv'
+  interim_file: 'data/interim/raw_data.parquet'
+  train_file: 'data/processed/train_data.parquet'
+  test_file: 'data/processed/test_data.parquet'
+
+  # Target column for wine quality (3-8 scale)
+  target_column: 'quality'
+
+  # Feature columns (all wine chemical properties)
+  feature_columns:
+    - 'fixed acidity'
+    - 'volatile acidity'
+    - 'citric acid'
+    - 'residual sugar'
+    - 'chlorides'
+    - 'free sulfur dioxide'
+    - 'total sulfur dioxide'
+    - 'density'
+    - 'pH'
+    - 'sulphates'
+    - 'alcohol'
+
+  # Train/test split configuration
+  test_size: 0.2
+  random_state: 42
+  stratify: true # Stratify by quality score
+
+# Feature Engineering Configuration
+preprocessing:
+  # Missing value handling
+  missing_value_strategy: 'median' # or "mean", "drop"
+
+  # Scaling configuration
+  scaling_method: 'standard' # "standard", "minmax", "robust"
+
+  # Outlier detection
+  outlier_detection:
+    enabled: true
+    method: 'iqr' # "iqr", "zscore"
+    threshold: 3.0
+
+  # Feature engineering flags
+  create_engineered_features: true
+  create_interaction_features: false
+  create_polynomial_features: false
+  polynomial_degree: 2
+
+# Model Configuration
+models:
+  # Models to train and compare
+  enabled_models:
+    - 'logistic_regression'
+    - 'random_forest'
+    - 'gradient_boosting'
+    - 'extra_trees'
+    - 'support_vector'
+
+  # Model-specific hyperparameters
+  logistic_regression:
+    C: 1.0
+    max_iter: 1000
+    random_state: 42
+    class_weight: 'balanced'
+
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+    min_samples_split: 5
+    min_samples_leaf: 2
+    random_state: 42
+    class_weight: 'balanced'
+
+  gradient_boosting:
+    n_estimators: 100
+    learning_rate: 0.1
+    max_depth: 6
+    min_samples_split: 5
+    min_samples_leaf: 2
+    random_state: 42
+
+  extra_trees:
+    n_estimators: 100
+    max_depth: 10
+    min_samples_split: 5
+    min_samples_leaf: 2
+    random_state: 42
+    class_weight: 'balanced'
+
+  support_vector:
+    C: 1.0
+    kernel: 'rbf'
+    gamma: 'scale'
+    random_state: 42
+    class_weight: 'balanced'
+
+# Training Configuration
+training:
+  # Cross-validation
+  cv_folds: 5
+  cv_scoring: 'f1_weighted' # For multi-class wine quality
+
+  # Model selection criteria
+  selection_metric: 'f1_weighted' # "accuracy", "f1_weighted", "roc_auc_ovr"
+
+  # MLflow tracking
+  experiment_name: 'wine_quality_experiments'
+  run_name_prefix: 'wine_quality'
+
+  # Model artifacts to save
+  save_artifacts:
+    - 'model'
+    - 'preprocessor'
+    - 'scaler'
+    - 'feature_names'
+    - 'model_info'
+
+# Model Performance Thresholds
+performance:
+  # Minimum acceptable performance
+  min_accuracy: 0.5
+  min_f1_score: 0.4
+  min_precision: 0.4
+  min_recall: 0.4
+
+  # Model deployment thresholds
+  deployment_threshold:
+    f1_weighted: 0.6
+    accuracy: 0.55
+
+# Validation Configuration
+validation:
+  # Data quality checks
+  data_quality:
+    max_missing_percentage: 0.05 # 5% missing values allowed
+    min_rows: 1000
+    max_rows: 10000
+    expected_columns: 12 # 11 features + 1 target
+
+  # Target variable checks
+  target_validation:
+    min_value: 3 # Wine quality range 3-8
+    max_value: 8
+    expected_classes: [3, 4, 5, 6, 7, 8]
+    min_class_percentage: 0.01 # At least 1% per class
+
+  # Feature validation
+  feature_validation:
+    # Reasonable ranges for wine properties
+    fixed_acidity_range: [3.0, 20.0]
+    volatile_acidity_range: [0.0, 2.0]
+    citric_acid_range: [0.0, 2.0]
+    residual_sugar_range: [0.0, 20.0]
+    chlorides_range: [0.0, 1.0]
+    free_sulfur_dioxide_range: [0.0, 100.0]
+    total_sulfur_dioxide_range: [0.0, 300.0]
+    density_range: [0.98, 1.05]
+    pH_range: [2.0, 5.0]
+    sulphates_range: [0.0, 3.0]
+    alcohol_range: [7.0, 17.0]
+
+# Monitoring Configuration
+monitoring:
+  # Data drift detection
+  drift_detection:
+    enabled: true
+    significance_level: 0.05
+    js_divergence_threshold: 0.1
+    reference_window_size: 1000
+
+  # Model performance monitoring
+  performance_monitoring:
+    enabled: true
+    degradation_threshold: 0.05 # 5% degradation
+    min_predictions_for_analysis: 100
+
+  # Prediction monitoring
+  prediction_monitoring:
+    enabled: true
+    confidence_threshold: 0.6
+    alert_on_low_confidence: true
+    low_confidence_threshold: 0.4
+
+# Infrastructure Configuration
+infrastructure:
+  # Database connections
+  postgres:
+    host: 'postgres'
+    port: 5432
+    database: 'wine_quality'
+    user: 'postgres'
+    password: 'postgres'
+
+  # Redis configuration
+  redis:
+    host: 'redis'
+    port: 6379
+    db: 0
+
+  # MLflow configuration
+  mlflow:
+    tracking_uri: 'http://mlflow:5000'
+    artifact_location: 's3://mlflow-artifacts/'
+
+  # API configuration
+  api:
+    host: '0.0.0.0'
+    port: 8000
+    reload: false
+
+# Logging Configuration
+logging:
+  level: 'INFO'
+  format: '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+  file: 'logs/wine_quality_mlops.log'
+
+# Wine Quality Domain Knowledge
+domain:
+  # Wine quality interpretation
+  quality_labels:
+    3: 'Poor'
+    4: 'Below Average'
+    5: 'Average'
+    6: 'Above Average'
+    7: 'Good'
+    8: 'Excellent'
+
+  # Key wine quality factors
+  quality_factors:
+    positive_indicators:
+      - 'higher alcohol content (moderate)'
+      - 'balanced acidity'
+      - 'appropriate sulphate levels'
+      - 'low volatile acidity'
+    negative_indicators:
+      - 'high volatile acidity'
+      - 'extreme pH values'
+      - 'excessive chlorides'
+      - 'imbalanced sulfur dioxide'
+
+  # Feature engineering insights
+  engineering_rationale:
+    acidity_balance: 'ratio of fixed to volatile acidity'
+    sulfur_balance: 'ratio of free to total sulfur dioxide'
+    alcohol_sugar_interaction: 'alcohol vs residual sugar balance'
+    density_alcohol_correlation: 'density decreases with alcohol'

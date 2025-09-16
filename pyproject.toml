@@ -1,0 +1,66 @@
+[project]
+name = "krishdeeves-mlops"
+version = "0.1.0"
+description = "Wine Quality MLOps Pipeline - Comprehensive ML pipeline for wine quality prediction"
+readme = "README.md"
+authors = [
+    {name = "Abhishek Shrestha", email = "learnobusek@example.com"}
+]
+dependencies = [
+    # Core Data Science Stack
+    "pandas==2.1.4",
+    "numpy==1.26.2",
+    "scikit-learn==1.4.0",
+    "scipy==1.12.0",
+    # MLOps and Tracking
+    "mlflow==2.8.1",
+    "great-expectations==0.18.8",
+    # API and Web Framework
+    "fastapi==0.104.1",
+    "uvicorn[standard]==0.24.0",
+    "pydantic==2.5.2",
+    # Orchestration
+    "apache-airflow==2.8.1",
+    # Database and Storage
+    "psycopg2-binary==2.9.9",
+    "pyarrow==14.0.2",
+    "redis==5.0.1",
+    # Configuration and Environment
+    "python-dotenv==1.0.0",
+    "pyyaml==6.0.1",
+    "requests==2.31.0",
+    # Data Validation and Quality
+    "pathlib2==2.3.7",
+    "seaborn>=0.13.2",
+    # Model Monitoring
+    "streamlit==1.31.0",
+    "plotly==5.17.0",
+    # "evidently==0.4.7",  # Temporarily commented due to pydantic version conflict
+    "boto3==1.34.34",
+    "minio==7.2.0",
+]
+requires-python = ">=3.9,<=3.13"
+
+[project.optional-dependencies]
+dev = [
+    "pytest==7.4.3",
+    "black==23.12.1",
+    "isort==5.13.2",
+    "flake8==6.1.0",
+    "jupyter==1.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ml", "api", "airflow"]
+
+[tool.black]
+line-length = 88
+target-version = ['py39']
+
+[tool.isort]
+profile = "black"
+line_length = 88

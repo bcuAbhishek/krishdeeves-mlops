@@ -1,0 +1,31 @@
+FROM python:3.11-slim
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python packages in a single layer to optimize image size
+RUN pip install --no-cache-dir \
+    mlflow[extras]==2.8.1 \
+    psycopg2-binary \
+    boto3 \
+    requests \
+    minio
+
+# Set working directory
+WORKDIR /app
+
+# Copy the entrypoint script
+COPY docker/mlflow-entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+# Expose MLflow port
+EXPOSE 5000
+
+# Health check for MLflow service
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD curl -f http://localhost:5000/health || exit 1
+
+# Use the entrypoint script
+ENTRYPOINT ["/bin/bash", "/entrypoint.sh"]

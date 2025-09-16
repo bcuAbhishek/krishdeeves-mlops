@@ -1,0 +1,152 @@
+# Taskfile.yml
+version: '3'
+
+tasks:
+  # Infrastructure Management
+  up:
+    desc: Start all wine quality services
+    cmds:
+      - docker compose up -d
+
+  down:
+    desc: Stop all wine quality services
+    cmds:
+      - docker compose down
+
+  restart:
+    desc: Restart all wine quality services
+    cmds:
+      - docker compose restart
+
+  logs:
+    desc: View logs for all wine quality services
+    cmds:
+      - docker compose logs -f
+
+  # Individual Service Management
+  api:
+    desc: Start only the wine quality API service
+    cmds:
+      - docker compose up -d wine-quality-api
+
+  streamlit:
+    desc: Start only the wine quality Streamlit dashboard
+    cmds:
+      - docker compose up -d streamlit-dashboard
+
+  monitoring:
+    desc: Start wine quality monitoring services (API + Streamlit)
+    cmds:
+      - docker compose up -d wine-quality-api streamlit-dashboard
+
+  mlflow:
+    desc: Start MLflow and dependencies for wine quality
+    cmds:
+      - docker compose up -d postgres minio mlflow
+
+  airflow:
+    desc: Start Airflow and dependencies for wine quality
+    cmds:
+      - docker compose up -d postgres redis airflow-webserver airflow-scheduler
+
+  # Development Commands
+  build:
+    desc: Build the wine quality API Docker image
+    cmds:
+      - docker compose build wine-quality-api
+
+  build-all:
+    desc: Build all wine quality Docker images
+    cmds:
+      - docker compose build
+
+  clean:
+    desc: Clean up wine quality containers and volumes
+    cmds:
+      - docker compose down -v
+      - docker system prune -f
+
+  # ML Pipeline Commands
+  train:
+    desc: Run wine quality training pipeline
+    cmds:
+      - uv run python ml/train.py
+
+  infer:
+    desc: Run wine quality inference pipeline
+    cmds:
+      - uv run python ml/infer.py
+
+  validate:
+    desc: Run wine quality data validation
+    cmds:
+      - uv run python ml/validate.py
+
+  preprocess:
+    desc: Run wine quality data preprocessing
+    cmds:
+      - uv run python ml/preprocess.py
+
+  ingest:
+    desc: Run wine quality data ingestion
+    cmds:
+      - uv run python ml/ingest.py
+
+  # Testing
+  test-api:
+    desc: Test the wine quality API endpoints
+    cmds:
+      - uv run python api/test_client.py
+
+  init-monitoring:
+    desc: Initialize wine quality monitoring infrastructure
+    cmds:
+      - uv run python monitoring/init_monitoring.py
+
+  health:
+    desc: Check health of all wine quality services
+    cmds:
+      - echo "Checking Wine Quality API health..."
+      - curl -s http://localhost:8000/health | jq .
+      - echo "Checking MLflow health..."
+      - curl -s http://localhost:5000/health | jq .
+      - echo "Checking Streamlit health..."
+      - curl -s http://localhost:8501/_stcore/health
+      - echo "Checking Airflow health..."
+      - curl -s http://localhost:8080/health | jq .
+
+  # Wine Quality Specific Commands
+  predict:
+    desc: Make a sample wine quality prediction
+    cmds:
+      - |
+        curl -X POST "http://localhost:8000/predict" \
+        -H "Content-Type: application/json" \
+        -d '{
+          "fixed_acidity": 7.4,
+          "volatile_acidity": 0.7,
+          "citric_acid": 0.0,
+          "residual_sugar": 1.9,
+          "chlorides": 0.076,
+          "free_sulfur_dioxide": 11.0,
+          "total_sulfur_dioxide": 34.0,
+          "density": 0.9978,
+          "pH": 3.51,
+          "sulphates": 0.56,
+          "alcohol": 9.4
+        }' | jq .
+
+  model-info:
+    desc: Get wine quality model information
+    cmds:
+      - curl -s http://localhost:8000/model/info | jq .
+
+  # Service URLs
+  urls:
+    desc: Display all wine quality service URLs
+    cmds:
+      - echo Wine Quality API - http://localhost:8000
+      - echo MLflow UI - http://localhost:5000
+      - echo Airflow UI - http://localhost:8080
+      - echo Streamlit Dashboard - http://localhost:8501
+      - echo MinIO Console - http://localhost:9001
